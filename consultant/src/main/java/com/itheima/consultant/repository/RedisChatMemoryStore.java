@@ -12,30 +12,35 @@ import java.time.Duration;
 import java.util.List;
 
 @Repository
-public class RedisChatMemoryStore implements ChatMemoryStore {
-    //注入RedisTemplate
+public class RedisChatMemoryStore implements ChatMemoryStore
+{
+    // 注入RedisTemplate
     @Autowired
     private StringRedisTemplate redisTemplate;
+
     @Override
-    public List<ChatMessage> getMessages(Object memoryId) {
-        //获取会话消息
+    public List<ChatMessage> getMessages(Object memoryId)
+    {
+        // 获取会话消息
         String json = redisTemplate.opsForValue().get(memoryId);
-        //把json字符串转化成List<ChatMessage>
+        // 把json字符串转化成List<ChatMessage>
         List<ChatMessage> list = ChatMessageDeserializer.messagesFromJson(json);
         return list;
     }
 
     @Override
-    public void updateMessages(Object memoryId, List<ChatMessage> list) {
-        //更新会话消息
-        //1.把list转换成json数据
+    public void updateMessages(Object memoryId, List<ChatMessage> list)
+    {
+        // 更新会话消息
+        // 1.把list转换成json数据
         String json = ChatMessageSerializer.messagesToJson(list);
-        //2.把json数据存储到redis中
-        redisTemplate.opsForValue().set(memoryId.toString(),json, Duration.ofDays(1));
+        // 2.把json数据存储到redis中
+        redisTemplate.opsForValue().set(memoryId.toString(), json, Duration.ofDays(1));
     }
 
     @Override
-    public void deleteMessages(Object memoryId) {
+    public void deleteMessages(Object memoryId)
+    {
         redisTemplate.delete(memoryId.toString());
     }
 }
