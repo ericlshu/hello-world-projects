@@ -23,7 +23,8 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 @Configuration
-public class CommonConfig {
+public class CommonConfig
+{
     @Autowired
     private OpenAiChatModel model;
     @Autowired
@@ -40,44 +41,40 @@ public class CommonConfig {
         return consultantService;
     }*/
 
-    //构建会话记忆对象
+    // 构建会话记忆对象
     @Bean
-    public ChatMemory chatMemory(){
-        MessageWindowChatMemory memory = MessageWindowChatMemory.builder()
+    public ChatMemory chatMemory()
+    {
+        return MessageWindowChatMemory.builder()
                 .maxMessages(20)
                 .build();
-        return memory;
     }
 
-    //构建ChatMemoryProvider对象
+    // 构建ChatMemoryProvider对象
     @Bean
-    public ChatMemoryProvider chatMemoryProvider(){
-        ChatMemoryProvider chatMemoryProvider = new ChatMemoryProvider() {
-            @Override
-            public ChatMemory get(Object memoryId) {
-                return MessageWindowChatMemory.builder()
-                        .id(memoryId)
-                        .maxMessages(20)
-                        .chatMemoryStore(redisChatMemoryStore)
-                        .build();
-            }
-        };
-        return chatMemoryProvider;
+    public ChatMemoryProvider chatMemoryProvider()
+    {
+        return memoryId -> MessageWindowChatMemory.builder()
+                .id(memoryId)
+                .maxMessages(20)
+                .chatMemoryStore(redisChatMemoryStore)
+                .build();
     }
 
-    //构建向量数据库操作对象
+    // 构建向量数据库操作对象
     @Bean
-    public EmbeddingStore store(){//embeddingStore的对象, 这个对象的名字不能重复,所以这里使用store
-        //1.加载文档进内存
-        //List<Document> documents = ClassPathDocumentLoader.loadDocuments("content");
-        List<Document> documents = ClassPathDocumentLoader.loadDocuments("content",new ApachePdfBoxDocumentParser());
-        //List<Document> documents = FileSystemDocumentLoader.loadDocuments("C:\\Users\\Administrator\\ideaProjects\\consultant\\src\\main\\resources\\content");
-        //2.构建向量数据库操作对象  操作的是内存版本的向量数据库
-        //InMemoryEmbeddingStore store = new InMemoryEmbeddingStore();
+    public EmbeddingStore store()
+    {// embeddingStore的对象, 这个对象的名字不能重复,所以这里使用store
+        // 1.加载文档进内存
+        // List<Document> documents = ClassPathDocumentLoader.loadDocuments("content");
+        List<Document> documents = ClassPathDocumentLoader.loadDocuments("content", new ApachePdfBoxDocumentParser());
+        // List<Document> documents = FileSystemDocumentLoader.loadDocuments("C:\\Users\\Administrator\\ideaProjects\\consultant\\src\\main\\resources\\content");
+        // 2.构建向量数据库操作对象  操作的是内存版本的向量数据库
+        // InMemoryEmbeddingStore store = new InMemoryEmbeddingStore();
 
-        //构建文档分割器对象
-        DocumentSplitter ds = DocumentSplitters.recursive(500,100);
-        //3.构建一个EmbeddingStoreIngestor对象,完成文本数据切割,向量化, 存储
+        // 构建文档分割器对象
+        DocumentSplitter ds = DocumentSplitters.recursive(500, 100);
+        // 3.构建一个EmbeddingStoreIngestor对象,完成文本数据切割,向量化, 存储
         EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
                 //.embeddingStore(store)
                 .embeddingStore(redisEmbeddingStore)
@@ -88,9 +85,10 @@ public class CommonConfig {
         return redisEmbeddingStore;
     }
 
-    //构建向量数据库检索对象
+    // 构建向量数据库检索对象
     @Bean
-    public ContentRetriever contentRetriever(/*EmbeddingStore store*/){
+    public ContentRetriever contentRetriever(/*EmbeddingStore store*/)
+    {
         return EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(redisEmbeddingStore)
                 .minScore(0.5)

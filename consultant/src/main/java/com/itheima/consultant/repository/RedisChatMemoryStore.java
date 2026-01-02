@@ -24,8 +24,7 @@ public class RedisChatMemoryStore implements ChatMemoryStore
         // 获取会话消息
         String json = redisTemplate.opsForValue().get(memoryId);
         // 把json字符串转化成List<ChatMessage>
-        List<ChatMessage> list = ChatMessageDeserializer.messagesFromJson(json);
-        return list;
+        return ChatMessageDeserializer.messagesFromJson(json);
     }
 
     @Override

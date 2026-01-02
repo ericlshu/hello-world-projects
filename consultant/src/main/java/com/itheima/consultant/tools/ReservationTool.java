@@ -4,7 +4,6 @@ import com.itheima.consultant.pojo.Reservation;
 import com.itheima.consultant.service.ReservationService;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
